@@ -1,5 +1,6 @@
 from tkinter import *
 import sqlite3 
+from auth import authenticate, register_user
 from tkinter import messagebox
 import requests as r
 import bs4
@@ -46,9 +47,7 @@ def login_page():
     b1=Button(scr,text='Sign_up',command=register,bg='Green',fg='Black')
     b1.pack()
     def login():
-        cu.execute("select count(*) from login where name=%r and password=%r"%(e1.get(),e2.get()))
-        a=cu.fetchall()
-        if a[0][0]==1:
+        if authenticate(cu, e1.get(), e2.get()):
             main_page()
         else:
             messagebox.showerror("Login Failed","Username or password incorrect")
@@ -91,7 +90,7 @@ def signup_page():
     e3=Entry(scr1,font=('arial',18,'bold'))
     e3.pack()
     def fnd():
-        cu.execute("insert into login values('{}',{},'{}','{}')".format(e1.get(),int(e2.get()),e3.get(),temp))
+        register_user(cu, e1.get(), int(e2.get()), e3.get(), temp)
         client.commit()
         messagebox.showinfo("Registration","Registration Successful")
         login_page()
